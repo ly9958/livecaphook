@@ -1,10 +1,10 @@
 job_status=failure
-sha=22fdf9d3105e866529c767c8feae1678973cb2bf
-Mon Dec  7 14:11:25 UTC 2026
+sha=899e112c1637009d6223d14ae89cb413613103b6
+Mon Dec  7 14:17:22 UTC 2026
 --- out ---
-total 32
-drwxr-xr-x 2 runner runner  4096 Dec  7 14:11 .
-drwxr-xr-x 6 runner runner  4096 Dec  7 14:11 ..
--rw-r--r-- 1 runner runner   199 Dec  7 14:11 build.log
--rw-r--r-- 1 runner runner 14368 Dec  7 14:11 setup.log
--rw-r--r-- 1 runner runner   105 Dec  7 14:11 status.txt
+total 44
+drwxr-xr-x 2 runner runner  4096 Dec  7 14:16 .
+drwxr-xr-x 6 runner runner  4096 Dec  7 14:17 ..
+-rw-r--r-- 1 runner runner  1428 Dec  7 14:17 build.log
+-rw-r--r-- 1 runner runner 24823 Dec  7 14:17 setup.log
+-rw-r--r-- 1 runner runner   105 Dec  7 14:17 status.txt

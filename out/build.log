@@ -1,2 +1,14 @@
 [0;31m==> [1;31mError:[m You do not have any SDKs in /home/runner/work/_temp/theos/sdks.
 make: *** [/home/runner/work/_temp/theos/makefiles/targets/_common/darwin_head.mk:117: before-all] Error 1
+[1;31m> [1;3;39mMaking all for tweak livecaphook…[m
+/usr/bin/bash: line 1: /home/runner/work/_temp/theos/toolchain/linux/iphone/bin/clang: No such file or directory
+/usr/bin/bash: line 1: /home/runner/work/_temp/theos/toolchain/linux/iphone/bin/clang: No such file or directory
+/usr/bin/bash: line 1: /home/runner/work/_temp/theos/toolchain/linux/iphone/bin/clang: No such file or directory
+[0;31m==> [1;39mPreprocessing Tweak.x…[m
+[0;32m==> [1;39mCompiling Tweak.x (arm64)…[m
+/usr/bin/bash: line 1: /home/runner/work/_temp/theos/toolchain/linux/iphone/bin/clang: No such file or directory
+make[3]: *** [/home/runner/work/_temp/theos/makefiles/instance/rules.mk:404: /home/runner/work/livecaphook/livecaphook/.theos/obj/arm64/Tweak.x.10842a98.o] Error 127
+rm /home/runner/work/livecaphook/livecaphook/.theos/obj/arm64/Tweak.x.m
+make[2]: *** [/home/runner/work/_temp/theos/makefiles/instance/library.mk:52: /home/runner/work/livecaphook/livecaphook/.theos/obj/arm64/livecaphook.dylib] Error 2
+make[1]: *** [/home/runner/work/_temp/theos/makefiles/instance/library.mk:37: internal-library-all_] Error 2
+make: *** [/home/runner/work/_temp/theos/makefiles/master/rules.mk:146: livecaphook.all.tweak.variables] Error 2

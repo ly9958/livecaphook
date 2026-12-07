@@ -19,6 +19,28 @@ jobs:
             echo "== toolchain =="
             xcode-select -p
             clang --version | head -2
+            echo "== ldid =="
+            if ! command -v ldid >/dev/null 2>&1; then
+              ok=0
+              for name in ldid_macosx_universal ldid_macosx_arm64 ldid_macosx_x86_64; do
+                if curl -fsSL "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/$name" -o /tmp/ldid; then
+                  chmod +x /tmp/ldid
+                  if /tmp/ldid -v >/dev/null 2>&1 || /tmp/ldid 2>&1 | grep -qi ldid; then
+                    sudo install -m 0755 /tmp/ldid /usr/local/bin/ldid
+                    ok=1
+                    echo "ldid got from $name"
+                    break
+                  fi
+                fi
+              done
+              if [ "$ok" = "0" ]; then
+                echo "download failed, fallback to brew"
+                export HOMEBREW_NO_AUTO_UPDATE=1
+                export HOMEBREW_NO_INSTALL_CLEANUP=1
+                brew install ldid 2>&1 | tail -5
+              fi
+            fi
+            ldid -v 2>&1 | head -2 || true
             echo "== clone theos =="
             git clone --recursive --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
             echo "== sdks =="
@@ -27,9 +49,9 @@ jobs:
               git clone --depth 1 https://github.com/theos/sdks.git "$RUNNER_TEMP/theos/sdks"
             fi
             ls "$RUNNER_TEMP/theos/sdks" | head -5
-            ls -la "$RUNNER_TEMP/theos/bin/ldid" 2>/dev/null || echo "no bundled ldid"
             echo "THEOS=$RUNNER_TEMP/theos" >> $GITHUB_ENV
             echo "$RUNNER_TEMP/theos/bin" >> $GITHUB_PATH
+            echo "== setup done =="
           } 2>&1 | tee -a out/setup.log
 
       - name: Build
@@ -38,8 +60,10 @@ jobs:
           set -o pipefail
           export THEOS="$RUNNER_TEMP/theos"
           export PATH="$THEOS/bin:$PATH"
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          which ldid
+          ldid -v 2>&1 | head -2 || true
           make package FINALPACKAGE=1 2>&1 | tee -a out/build.log
-          find .theos -name "*.dylib" -exec cp {} out/ \; 2>/dev/null || true
 
       - name: Collect
         if: always()
@@ -48,7 +72,8 @@ jobs:
           echo "job_status=${{ job.status }}" > out/status.txt
           date -u >> out/status.txt
           find .theos -name "*.dylib" -exec cp {} out/ \; 2>/dev/null || true
-          ls -la out || true
+          echo "--- out ---" >> out/status.txt
+          ls -la out >> out/status.txt 2>&1 || true
           git config user.name "ci-bot"
           git config user.email "ci@local"
           git add -f out

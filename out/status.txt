@@ -1,2 +1,10 @@
 job_status=failure
-Mon Dec  7 14:56:24 UTC 2026
+Mon Dec  7 15:07:38 UTC 2026
+--- out ---
+total 424
+drwxr-xr-x  6 runner  staff    192 Dec  7 15:06 .
+drwxr-xr-x  9 runner  staff    288 Dec  7 15:07 ..
+-rw-r--r--  1 runner  staff   6292 Dec  7 15:07 build.log
+-rw-r--r--  1 runner  staff  68240 Dec  7 15:07 livecaphook.dylib
+-rw-r--r--  1 runner  staff  74608 Dec  7 15:07 setup.log
+-rw-r--r--  1 runner  staff     60 Dec  7 15:07 status.txt

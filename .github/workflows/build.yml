@@ -1,0 +1,46 @@
+name: build
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Theos
+        run: |
+          brew install ldid xz
+          git clone --recursive https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          git clone --depth 1 https://github.com/theos/sdks.git "$RUNNER_TEMP/theos/sdks"
+          echo "THEOS=$RUNNER_TEMP/theos" >> $GITHUB_ENV
+          echo "$RUNNER_TEMP/theos/bin" >> $GITHUB_PATH
+
+      - name: Build
+        run: make package FINALPACKAGE=1
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dylib
+          path: |
+            .theos/obj/**/*.dylib
+            packages/*.deb
+
+      # 编译产物直接推回仓库，这样不用登录也能拿到文件
+      - name: Commit built dylib back to repo
+        if: always()
+        run: |
+          mkdir -p out
+          find .theos -name "*.dylib" -exec cp {} out/ \; 2>/dev/null || true
+          ls -la out || true
+          if [ -z "$(ls -A out 2>/dev/null)" ]; then
+            echo "no dylib produced"; exit 0
+          fi
+          git config user.name "ci-bot"
+          git config user.email "ci@local"
+          git add out
+          git commit -m "build: dylib from ${GITHUB_SHA::7}" || exit 0
+          git push

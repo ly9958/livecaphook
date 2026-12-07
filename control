@@ -1,0 +1,8 @@
+Package: com.ee.livecaphook
+Name: livecaphook
+Version: 1.0
+Architecture: iphoneos-arm64
+Description: log live stream playback endpoints
+Maintainer: ee
+Author: ee
+Section: Tweaks

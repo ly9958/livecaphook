@@ -1,10 +1,10 @@
-job_status=failure
-Mon Dec  7 15:54:34 UTC 2026
+job_status=success
+Mon Dec  7 15:58:28 UTC 2026
 --- out ---
-total 440
-drwxr-xr-x  6 runner  staff    192 Dec  7 15:53 .
-drwxr-xr-x  9 runner  staff    288 Dec  7 15:54 ..
--rw-r--r--  1 runner  staff   7970 Dec  7 15:54 build.log
--rw-r--r--  1 runner  staff  68240 Dec  7 15:53 livecaphook.dylib
--rw-r--r--  1 runner  staff  80906 Dec  7 15:54 setup.log
--rw-r--r--  1 runner  staff     60 Dec  7 15:54 status.txt
+total 464
+drwxr-xr-x   6 runner  staff    192 Dec  7 15:57 .
+drwxr-xr-x  10 runner  staff    320 Dec  7 15:58 ..
+-rw-r--r--   1 runner  staff   9042 Dec  7 15:58 build.log
+-rw-r--r--   1 runner  staff  72000 Dec  7 15:58 livecaphook.dylib
+-rw-r--r--   1 runner  staff  87617 Dec  7 15:58 setup.log
+-rw-r--r--   1 runner  staff     60 Dec  7 15:58 status.txt

@@ -6,44 +6,44 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Env info
+      - name: Setup Theos (Linux)
         run: |
-          mkdir -p out
-          {
-            echo "run_started=$(date -u +%FT%TZ)"
-            echo "sha=$GITHUB_SHA"
-            uname -a
-            sw_vers
-            xcodebuild -version 2>/dev/null || true
-          } > out/env.txt
-
-      - name: Setup Theos
-        run: |
-          set -o pipefail
-          ( brew install ldid xz && \
-            git clone --recursive https://github.com/theos/theos.git "$RUNNER_TEMP/theos" && \
-            git clone --depth 1 https://github.com/theos/sdks.git "$RUNNER_TEMP/theos/sdks" ) 2>&1 | tee -a out/setup.log
+          set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld build-essential fakeroot \
+            libssl-dev liblzma-dev libbz2-dev xz-utils zstd git make curl
+          sudo apt-get install -y -qq ldid || true
+          if ! command -v ldid >/dev/null 2>&1; then
+            curl -sSL "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64" -o /tmp/ldid
+            sudo install -m 0755 /tmp/ldid /usr/local/bin/ldid
+          fi
+          ldid -v 2>&1 | head -2 || true
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          git clone --depth 1 https://github.com/theos/sdks.git "$RUNNER_TEMP/theos/sdks"
           echo "THEOS=$RUNNER_TEMP/theos" >> $GITHUB_ENV
           echo "$RUNNER_TEMP/theos/bin" >> $GITHUB_PATH
 
       - name: Build
         run: |
           set -o pipefail
-          make package FINALPACKAGE=1 2>&1 | tee -a out/build.log
-          find .theos -name "*.dylib" -exec cp {} out/ \; 2>/dev/null || true
-          ls -la out
+          make package FINALPACKAGE=1 2>&1 | tee build.log
+          find .theos -name "*.dylib" -exec cp {} /tmp/ 2>/dev/null || true
 
-      # 无论成败都推回仓库，这样可以不登录就看到日志/产物
-      - name: Commit result
+      - name: Collect result
         if: always()
         run: |
+          mkdir -p out
+          cp build.log out/ 2>/dev/null || true
+          find .theos -name "*.dylib" -exec cp {} out/ \; 2>/dev/null || true
+          find /tmp -maxdepth 1 -name "*.dylib" -exec cp {} out/ \; 2>/dev/null || true
+          echo "--- out ---"
           ls -la out || true
           git config user.name "ci-bot"
           git config user.email "ci@local"
           git add -f out
-          git commit -m "ci: build result for ${GITHUB_SHA::7}" || exit 0
-          git push
+          git commit -m "ci: build result (${GITHUB_SHA::7})" || true
+          git push || true

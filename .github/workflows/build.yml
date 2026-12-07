@@ -43,10 +43,20 @@ jobs:
             echo "== toolchain shim (用系统 clang 顶替 linux toolchain) =="
             TOOL="$RUNNER_TEMP/theos/toolchain/linux/iphone/bin"
             mkdir -p "$TOOL"
-            for t in clang clang++ ar ranlib strip nm; do
+            for t in ar ranlib strip nm; do
               src="$(command -v $t || true)"
               if [ -n "$src" ]; then ln -sf "$src" "$TOOL/$t"; else echo "MISSING $t"; fi
             done
+            # clang wrapper：强制走 ld64.lld（clang 不会读 PATH 里的 ld）
+            cat > "$TOOL/clang" <<'SH'
+#!/bin/bash
+exec /usr/bin/clang --ld-path=/usr/bin/ld64.lld "$@"
+SH
+            cat > "$TOOL/clang++" <<'SH'
+#!/bin/bash
+exec /usr/bin/clang++ --ld-path=/usr/bin/ld64.lld "$@"
+SH
+            chmod +x "$TOOL/clang" "$TOOL/clang++"
             # 链接 Mach-O 必须用 ld64.lld，不能让它落到 GNU ld（ld.bfd 只认 ELF）
             LLD64=""
             for cand in /usr/bin/ld64.lld /usr/lib/llvm-*/bin/ld64.lld; do

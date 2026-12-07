@@ -12,38 +12,52 @@ jobs:
 
       - name: Setup Theos (Linux)
         run: |
-          set -e
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq clang lld build-essential fakeroot \
-            libssl-dev liblzma-dev libbz2-dev xz-utils zstd git make curl
-          sudo apt-get install -y -qq ldid || true
-          if ! command -v ldid >/dev/null 2>&1; then
-            curl -sSL "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64" -o /tmp/ldid
-            sudo install -m 0755 /tmp/ldid /usr/local/bin/ldid
-          fi
-          ldid -v 2>&1 | head -2 || true
-          git clone --recursive --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
-          git clone --depth 1 https://github.com/theos/sdks.git "$RUNNER_TEMP/theos/sdks"
-          echo "THEOS=$RUNNER_TEMP/theos" >> $GITHUB_ENV
-          echo "$RUNNER_TEMP/theos/bin" >> $GITHUB_PATH
+          mkdir -p out
+          set -o pipefail
+          {
+            set -e
+            echo "== apt =="
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq clang lld build-essential fakeroot \
+              libssl-dev liblzma-dev libbz2-dev xz-utils zstd git make curl
+            echo "== ldid =="
+            sudo apt-get install -y -qq ldid || true
+            if ! command -v ldid >/dev/null 2>&1; then
+              curl -sSL "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64" -o /tmp/ldid
+              sudo install -m 0755 /tmp/ldid /usr/local/bin/ldid
+            fi
+            ldid -v 2>&1 | head -2 || true
+            echo "== theos =="
+            git clone --recursive --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+            echo "== sdks =="
+            git clone --depth 1 https://github.com/theos/sdks.git "$RUNNER_TEMP/theos/sdks"
+            ls "$RUNNER_TEMP/theos/sdks" | head
+            echo "THEOS=$RUNNER_TEMP/theos" >> $GITHUB_ENV
+            echo "$RUNNER_TEMP/theos/bin" >> $GITHUB_PATH
+            echo "== setup done =="
+          } 2>&1 | tee -a out/setup.log
 
       - name: Build
         run: |
+          mkdir -p out
           set -o pipefail
-          make package FINALPACKAGE=1 2>&1 | tee build.log
-          find .theos -name "*.dylib" -exec cp {} /tmp/ 2>/dev/null || true
+          make package FINALPACKAGE=1 2>&1 | tee -a out/build.log
+          find .theos -name "*.dylib" -exec cp {} out/ \; 2>/dev/null || true
 
       - name: Collect result
         if: always()
         run: |
           mkdir -p out
-          cp build.log out/ 2>/dev/null || true
+          {
+            echo "job_status=${{ job.status }}"
+            echo "sha=${GITHUB_SHA}"
+            date -u
+            echo "--- out ---"
+            ls -la out || true
+          } > out/status.txt
           find .theos -name "*.dylib" -exec cp {} out/ \; 2>/dev/null || true
-          find /tmp -maxdepth 1 -name "*.dylib" -exec cp {} out/ \; 2>/dev/null || true
-          echo "--- out ---"
-          ls -la out || true
           git config user.name "ci-bot"
           git config user.email "ci@local"
           git add -f out
-          git commit -m "ci: build result (${GITHUB_SHA::7})" || true
-          git push || true
+          git commit -m "ci: result ${GITHUB_SHA::7}" || echo "nothing to commit"
+          git push || echo "push failed"

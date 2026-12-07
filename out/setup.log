@@ -93,3 +93,99 @@ Submodule path 'vendor/swift-support': checked out '4cf59ff04cdb2ceb27ea2228753e
 Submodule path 'vendor/templates': checked out '6c3944e281c4726f1383755d0fbb642840312d28'
 == sdks ==
 fatal: destination path '/home/runner/work/_temp/theos/sdks' already exists and is not an empty directory.
+== apt ==
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214387 files and directories currently installed.)
+Preparing to unpack .../libssl-dev_3.5.5-1ubuntu3.8_amd64v3.deb ...
+Unpacking libssl-dev:amd64 (3.5.5-1ubuntu3.8) over (3.5.5-1ubuntu3.7) ...
+Preparing to unpack .../openssl-provider-legacy_3.5.5-1ubuntu3.8_amd64v3.deb ...
+Unpacking openssl-provider-legacy (3.5.5-1ubuntu3.8) over (3.5.5-1ubuntu3.7) ...
+Setting up openssl-provider-legacy (3.5.5-1ubuntu3.8) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214387 files and directories currently installed.)
+Preparing to unpack .../libssl3t64_3.5.5-1ubuntu3.8_amd64v3.deb ...
+Unpacking libssl3t64:amd64 (3.5.5-1ubuntu3.8) over (3.5.5-1ubuntu3.7) ...
+Setting up libssl3t64:amd64 (3.5.5-1ubuntu3.8) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 214387 files and directories currently installed.)
+Preparing to unpack .../0-openssl_3.5.5-1ubuntu3.8_amd64v3.deb ...
+Unpacking openssl (3.5.5-1ubuntu3.8) over (3.5.5-1ubuntu3.7) ...
+Selecting previously unselected package build-essential.
+Preparing to unpack .../1-build-essential_12.12ubuntu2.26.04.2_amd64v3.deb ...
+Unpacking build-essential (12.12ubuntu2.26.04.2) ...
+Selecting previously unselected package bzip2-doc.
+Preparing to unpack .../2-bzip2-doc_1.0.8-6ubuntu0.1_all.deb ...
+Unpacking bzip2-doc (1.0.8-6ubuntu0.1) ...
+Selecting previously unselected package clang.
+Preparing to unpack .../3-clang_1%3a21.1.6-71_amd64v3.deb ...
+Unpacking clang (1:21.1.6-71) ...
+Selecting previously unselected package libbz2-dev:amd64.
+Preparing to unpack .../4-libbz2-dev_1.0.8-6ubuntu0.1_amd64v3.deb ...
+Unpacking libbz2-dev:amd64 (1.0.8-6ubuntu0.1) ...
+Selecting previously unselected package lld:amd64.
+Preparing to unpack .../5-lld_1%3a21.1.6-71_amd64v3.deb ...
+Unpacking lld:amd64 (1:21.1.6-71) ...
+Setting up bzip2-doc (1.0.8-6ubuntu0.1) ...
+Setting up lld:amd64 (1:21.1.6-71) ...
+Setting up clang (1:21.1.6-71) ...
+Setting up libssl-dev:amd64 (3.5.5-1ubuntu3.8) ...
+Setting up build-essential (12.12ubuntu2.26.04.2) ...
+Setting up openssl (3.5.5-1ubuntu3.8) ...
+Setting up libbz2-dev:amd64 (1.0.8-6ubuntu0.1) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for install-info (7.2-5ubuntu2) ...
+Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ /etc/needrestart/restart.d/systemd-manager
+ /etc/needrestart/restart.d/systemd-user
+ systemctl restart packagekit.service php8.5-fpm.service ssh.service systemd-journald.service systemd-networkd.service systemd-resolved.service systemd-udevd.service udisks2.service
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+ systemctl restart networkd-dispatcher.service
+ systemctl restart systemd-logind.service
+ systemctl restart walinuxagent.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ runner @ user manager: (sd-pam)[1335]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+== ldid ==
+E: Unable to locate package ldid
+Link Identity Editor v2.1.5-procursus7
+
+== theos ==
+Cloning into '/home/runner/work/_temp/theos'...
+Submodule 'vendor/dm.pl' (https://github.com/theos/dm.pl.git) registered for path 'vendor/dm.pl'
+Submodule 'vendor/include' (https://github.com/theos/headers.git) registered for path 'vendor/include'
+Submodule 'vendor/lib' (https://github.com/theos/lib.git) registered for path 'vendor/lib'
+Submodule 'vendor/logos' (https://github.com/theos/logos.git) registered for path 'vendor/logos'
+Submodule 'vendor/nic' (https://github.com/theos/nic.git) registered for path 'vendor/nic'
+Submodule 'vendor/orion' (https://github.com/theos/orion.git) registered for path 'vendor/orion'
+Submodule 'vendor/swift-support' (https://github.com/theos/swift-support.git) registered for path 'vendor/swift-support'
+Submodule 'vendor/templates' (https://github.com/theos/templates.git) registered for path 'vendor/templates'
+Cloning into '/home/runner/work/_temp/theos/vendor/dm.pl'...
+Cloning into '/home/runner/work/_temp/theos/vendor/include'...
+Cloning into '/home/runner/work/_temp/theos/vendor/lib'...
+Cloning into '/home/runner/work/_temp/theos/vendor/logos'...
+Cloning into '/home/runner/work/_temp/theos/vendor/nic'...
+Cloning into '/home/runner/work/_temp/theos/vendor/orion'...
+Cloning into '/home/runner/work/_temp/theos/vendor/swift-support'...
+Cloning into '/home/runner/work/_temp/theos/vendor/templates'...
+Submodule path 'vendor/dm.pl': checked out 'd9a3b72e274226dd2823c0a7c1d6d05099f4f51c'
+Submodule path 'vendor/include': checked out '25ef5c99a31d600cf3a7b88922c1f7a4029c1417'
+Submodule path 'vendor/lib': checked out '6f2af307568e6b8c52181d26314b0cd69ffaf188'
+Submodule path 'vendor/logos': checked out '365a4e7028234e90bc2cbc724e5c87607130d3b3'
+Submodule path 'vendor/nic': checked out '4e7adcbeac2e4636b91e2f76341adfe4c4d0ceec'
+Submodule path 'vendor/orion': checked out '762159dc214d5aafa2edfc7554c659fc3c658b5b'
+Submodule 'fishhook' (https://github.com/facebook/fishhook.git) registered for path 'vendor/orion/fishhook'
+Cloning into '/home/runner/work/_temp/theos/vendor/orion/fishhook'...
+Submodule path 'vendor/orion/fishhook': checked out 'aadc161ac3b80db07a9908851839a17ba63a9eb1'
+Submodule path 'vendor/swift-support': checked out '4cf59ff04cdb2ceb27ea2228753e0497297b6182'
+Submodule path 'vendor/templates': checked out '6c3944e281c4726f1383755d0fbb642840312d28'
+== sdks ==
+theos 已自带 sdks，跳过外链
+== setup done ==

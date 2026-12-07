@@ -38,6 +38,21 @@ jobs:
               git clone --depth 1 https://github.com/theos/sdks.git "$RUNNER_TEMP/theos/sdks"
             fi
             ls "$RUNNER_TEMP/theos/sdks" | head
+            echo "== theos bin =="
+            ls "$RUNNER_TEMP/theos/bin" || true
+            echo "== toolchain shim (用系统 clang 顶替 linux toolchain) =="
+            TOOL="$RUNNER_TEMP/theos/toolchain/linux/iphone/bin"
+            mkdir -p "$TOOL"
+            for t in clang clang++ ar ranlib strip nm; do
+              src="$(command -v $t || true)"
+              if [ -n "$src" ]; then ln -sf "$src" "$TOOL/$t"; else echo "MISSING $t"; fi
+            done
+            for t in ld ld.lld; do
+              src="$(command -v $t || true)"
+              if [ -n "$src" ]; then ln -sf "$src" "$TOOL/$t"; fi
+            done
+            if [ -x /usr/local/bin/ldid ]; then ln -sf /usr/local/bin/ldid "$TOOL/ldid"; elif command -v ldid >/dev/null 2>&1; then ln -sf "$(command -v ldid)" "$TOOL/ldid"; fi
+            ls -la "$TOOL" || true
             echo "THEOS=$RUNNER_TEMP/theos" >> $GITHUB_ENV
             echo "$RUNNER_TEMP/theos/bin" >> $GITHUB_PATH
             echo "== setup done =="

@@ -30,7 +30,12 @@ jobs:
             echo "== theos =="
             git clone --recursive --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
             echo "== sdks =="
-            git clone --depth 1 https://github.com/theos/sdks.git "$RUNNER_TEMP/theos/sdks"
+            if [ -d "$RUNNER_TEMP/theos/sdks" ] && [ -n "$(ls -A "$RUNNER_TEMP/theos/sdks" 2>/dev/null)" ]; then
+              echo "theos 已自带 sdks，跳过外链"
+            else
+              rm -rf "$RUNNER_TEMP/theos/sdks"
+              git clone --depth 1 https://github.com/theos/sdks.git "$RUNNER_TEMP/theos/sdks"
+            fi
             ls "$RUNNER_TEMP/theos/sdks" | head
             echo "THEOS=$RUNNER_TEMP/theos" >> $GITHUB_ENV
             echo "$RUNNER_TEMP/theos/bin" >> $GITHUB_PATH

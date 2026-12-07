@@ -10,66 +10,43 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Theos (Linux)
+      - name: Setup Theos
         run: |
           mkdir -p out
           set -o pipefail
           {
             set -e
-            echo "== apt =="
             sudo apt-get update -qq
-            sudo apt-get install -y -qq clang lld build-essential fakeroot \
-              libssl-dev liblzma-dev libbz2-dev xz-utils zstd git make curl
-            echo "== ldid =="
+            sudo apt-get install -y -qq clang lld build-essential fakeroot libssl-dev liblzma-dev libbz2-dev xz-utils zstd git make curl
             sudo apt-get install -y -qq ldid || true
             if ! command -v ldid >/dev/null 2>&1; then
               curl -sSL "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64" -o /tmp/ldid
               sudo install -m 0755 /tmp/ldid /usr/local/bin/ldid
             fi
-            ldid -v 2>&1 | head -2 || true
-            echo "== theos =="
+            echo "== clone theos =="
             git clone --recursive --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
             echo "== sdks =="
-            if ls "$RUNNER_TEMP/theos/sdks"/*.sdk >/dev/null 2>&1; then
-              echo "已存在 SDK: $(ls "$RUNNER_TEMP/theos/sdks" | head -3)"
-            else
-              echo "目录无 .sdk，拉取官方 SDK"
+            if ! ls "$RUNNER_TEMP/theos/sdks"/*.sdk >/dev/null 2>&1; then
               rm -rf "$RUNNER_TEMP/theos/sdks"
               git clone --depth 1 https://github.com/theos/sdks.git "$RUNNER_TEMP/theos/sdks"
             fi
-            ls "$RUNNER_TEMP/theos/sdks" | head
-            echo "== theos bin =="
-            ls "$RUNNER_TEMP/theos/bin" || true
-            echo "== toolchain shim (用系统 clang 顶替 linux toolchain) =="
+            ls "$RUNNER_TEMP/theos/sdks" | head -5
+            echo "== toolchain shim =="
             TOOL="$RUNNER_TEMP/theos/toolchain/linux/iphone/bin"
             mkdir -p "$TOOL"
-            for t in ar ranlib strip nm; do
-              src="$(command -v $t || true)"
-              if [ -n "$src" ]; then ln -sf "$src" "$TOOL/$t"; else echo "MISSING $t"; fi
+            for t in ar ranlib strip nm ldid; do
+              s="$(command -v $t || true)"
+              if [ -n "$s" ]; then ln -sf "$s" "$TOOL/$t"; fi
             done
-            # clang wrapper：强制走 ld64.lld（clang 不会读 PATH 里的 ld）
-            printf '%s
-' '#!/bin/bash' 'exec /usr/bin/clang --ld-path=/usr/bin/ld64.lld "$@"' > "$TOOL/clang"
-            printf '%s
-' '#!/bin/bash' 'exec /usr/bin/clang++ --ld-path=/usr/bin/ld64.lld "$@"' > "$TOOL/clang++"
+            echo '#!/bin/bash' > "$TOOL/clang"
+            echo 'exec /usr/bin/clang --ld-path=/usr/bin/ld64.lld "$@"' >> "$TOOL/clang"
+            echo '#!/bin/bash' > "$TOOL/clang++"
+            echo 'exec /usr/bin/clang++ --ld-path=/usr/bin/ld64.lld "$@"' >> "$TOOL/clang++"
             chmod +x "$TOOL/clang" "$TOOL/clang++"
-            head -2 "$TOOL/clang"
-            # 链接 Mach-O 必须用 ld64.lld，不能让它落到 GNU ld（ld.bfd 只认 ELF）
-            LLD64=""
-            for cand in /usr/bin/ld64.lld /usr/lib/llvm-*/bin/ld64.lld; do
-              [ -x "$cand" ] && LLD64="$cand" && break
-            done
-            echo "ld64.lld = ${LLD64:-NOT FOUND}"
-            if [ -n "$LLD64" ]; then
-              ln -sf "$LLD64" "$TOOL/ld"
-              ln -sf "$LLD64" "$TOOL/ld64.lld"
-              ln -sf "$LLD64" "$TOOL/ld64"
-            fi
-            if [ -x /usr/local/bin/ldid ]; then ln -sf /usr/local/bin/ldid "$TOOL/ldid"; elif command -v ldid >/dev/null 2>&1; then ln -sf "$(command -v ldid)" "$TOOL/ldid"; fi
-            ls -la "$TOOL" || true
+            cat "$TOOL/clang"
+            ls -la "$TOOL"
             echo "THEOS=$RUNNER_TEMP/theos" >> $GITHUB_ENV
             echo "$RUNNER_TEMP/theos/bin" >> $GITHUB_PATH
-            echo "== setup done =="
           } 2>&1 | tee -a out/setup.log
 
       - name: Build
@@ -79,18 +56,14 @@ jobs:
           make package FINALPACKAGE=1 2>&1 | tee -a out/build.log
           find .theos -name "*.dylib" -exec cp {} out/ \; 2>/dev/null || true
 
-      - name: Collect result
+      - name: Collect
         if: always()
         run: |
           mkdir -p out
-          {
-            echo "job_status=${{ job.status }}"
-            echo "sha=${GITHUB_SHA}"
-            date -u
-            echo "--- out ---"
-            ls -la out || true
-          } > out/status.txt
+          echo "job_status=${{ job.status }}" > out/status.txt
+          date -u >> out/status.txt
           find .theos -name "*.dylib" -exec cp {} out/ \; 2>/dev/null || true
+          ls -la out || true
           git config user.name "ci-bot"
           git config user.email "ci@local"
           git add -f out

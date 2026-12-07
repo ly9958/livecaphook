@@ -115,16 +115,31 @@ __attribute__((constructor)) static void lc_init(void) {
     // 2 秒后弹窗，肉眼确认 dylib 是否真的加载了
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)),
                    dispatch_get_main_queue(), ^{
-        for (UIWindow *w in [UIApplication sharedApplication].windows) {
-            if (w.isKeyWindow && w.rootViewController) {
-                UIAlertController *a = [UIAlertController
-                    alertControllerWithTitle:@"LiveCap Hook"
-                                     message:@"dylib 已加载，日志：/var/mobile/Documents/livecap_hook.log"
-                              preferredStyle:UIAlertControllerStyleAlert];
-                [a addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleDefault handler:nil]];
-                [w.rootViewController presentViewController:a animated:YES completion:nil];
-                break;
+        UIWindow *keyWin = nil;
+        if (@available(iOS 15.0, *)) {
+            for (UIScene *sc in [UIApplication sharedApplication].connectedScenes) {
+                if (![sc isKindOfClass:[UIWindowScene class]]) continue;
+                for (UIWindow *w in ((UIWindowScene *)sc).windows) {
+                    if (w.isKeyWindow) { keyWin = w; break; }
+                }
+                if (keyWin) break;
             }
+        }
+        if (!keyWin) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+            for (UIWindow *w in [UIApplication sharedApplication].windows) {
+                if (w.isKeyWindow) { keyWin = w; break; }
+            }
+#pragma clang diagnostic pop
+        }
+        if (keyWin && keyWin.rootViewController) {
+            UIAlertController *a = [UIAlertController
+                alertControllerWithTitle:@"LiveCap Hook"
+                                 message:@"dylib 已加载，日志：/var/mobile/Documents/livecap_hook.log"
+                          preferredStyle:UIAlertControllerStyleAlert];
+            [a addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleDefault handler:nil]];
+            [keyWin.rootViewController presentViewController:a animated:YES completion:nil];
         }
     });
 }

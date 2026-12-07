@@ -2,7 +2,9 @@ TARGET := iphone:clang:latest:15.0
 ARCHS = arm64
 include $(THEOS)/makefiles/common.mk
 
-TWEAK_NAME = livecaphook
+LIBRARY_NAME = livecaphook
 livecaphook_FILES = Tweak.x
 livecaphook_CFLAGS = -fobjc-arc
-include $(THEOS_MAKE_PATH)/tweak.mk
+livecaphook_FRAMEWORKS = UIKit Foundation
+livecaphook_INSTALL_PATH = /usr/lib
+include $(THEOS_MAKE_PATH)/library.mk

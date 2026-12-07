@@ -15,26 +15,46 @@ static NSString *LCFallbackPath(void) {
     return [dir stringByAppendingPathComponent:@"livecap_hook.log"];
 }
 
-static void LCWrite(NSString *line) {
-    // 优先公共目录（Filza 直接可见），失败退到 App 沙盒
-    NSArray *paths = @[@"/var/mobile/Documents/livecap_hook.log", LCFallbackPath()];
-    NSData *data = [[line stringByAppendingString:@"\n"] dataUsingEncoding:NSUTF8StringEncoding];
-    for (NSString *p in paths) {
-        NSFileHandle *fh = [NSFileHandle fileHandleForWritingAtPath:p];
-        if (!fh) {
-            if ([[NSFileManager defaultManager] createFileAtPath:p contents:nil attributes:nil]) {
-                fh = [NSFileHandle fileHandleForWritingAtPath:p];
-            }
-        }
-        if (fh) {
-            @try {
-                [fh seekToEndOfFile];
-                [fh writeData:data];
-                [fh closeFile];
-                return;
-            } @catch (NSException *e) { }
+// 依次尝试各候选路径，第一个能创建的即为日志文件。
+// 实测：/var/mobile/Documents 在 App 沙盒内写不进去（createFileAtPath 静默失败），
+// 所以优先用 NSTemporaryDirectory()——它一定落在 App 容器里且有写权限。
+static NSString *LCResolveLogPath(void) {
+    static NSString *cached = nil;
+    static BOOL tried = NO;
+    if (tried) return cached;
+    tried = YES;
+
+    NSString *tmp  = [NSTemporaryDirectory() stringByAppendingPathComponent:@"livecap_hook.log"];
+    NSString *docs = LCFallbackPath();
+    NSArray *cands = @[tmp, docs,
+                       @"/var/mobile/Library/Caches/livecap_hook.log",
+                       @"/var/mobile/Documents/livecap_hook.log"];
+    for (NSString *p in cands) {
+        if (p.length == 0) continue;
+        NSString *dir = [p stringByDeletingLastPathComponent];
+        [[NSFileManager defaultManager] createDirectoryAtPath:dir
+                                   withIntermediateDirectories:YES
+                                                    attributes:nil
+                                                         error:nil];
+        if ([[NSFileManager defaultManager] createFileAtPath:p contents:nil attributes:nil]) {
+            cached = [p copy];
+            break;
         }
     }
+    return cached;
+}
+
+static void LCWrite(NSString *line) {
+    NSString *p = LCResolveLogPath();
+    if (!p) return;
+    NSFileHandle *fh = [NSFileHandle fileHandleForWritingAtPath:p];
+    if (!fh) return;
+    NSData *data = [[line stringByAppendingString:@"\n"] dataUsingEncoding:NSUTF8StringEncoding];
+    @try {
+        [fh seekToEndOfFile];
+        [fh writeData:data];
+        [fh closeFile];
+    } @catch (NSException *e) { }
 }
 
 static void LC(NSString *fmt, ...) {
@@ -134,9 +154,13 @@ __attribute__((constructor)) static void lc_init(void) {
 #pragma clang diagnostic pop
         }
         if (keyWin && keyWin.rootViewController) {
+            NSString *lp = LCResolveLogPath();
+            NSString *msg = lp.length > 0
+                ? [NSString stringWithFormat:@"dylib 已加载\n日志写到：\n%@", lp]
+                : @"dylib 已加载，但所有日志路径都写不进去";
             UIAlertController *a = [UIAlertController
                 alertControllerWithTitle:@"LiveCap Hook"
-                                 message:@"dylib 已加载，日志：/var/mobile/Documents/livecap_hook.log"
+                                 message:msg
                           preferredStyle:UIAlertControllerStyleAlert];
             [a addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleDefault handler:nil]];
             [keyWin.rootViewController presentViewController:a animated:YES completion:nil];

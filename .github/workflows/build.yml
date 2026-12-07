@@ -6,7 +6,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -16,13 +16,9 @@ jobs:
           set -o pipefail
           {
             set -e
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq clang lld build-essential fakeroot libssl-dev liblzma-dev libbz2-dev xz-utils zstd git make curl
-            sudo apt-get install -y -qq ldid || true
-            if ! command -v ldid >/dev/null 2>&1; then
-              curl -sSL "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_linux_x86_64" -o /tmp/ldid
-              sudo install -m 0755 /tmp/ldid /usr/local/bin/ldid
-            fi
+            echo "== toolchain =="
+            xcode-select -p
+            clang --version | head -2
             echo "== clone theos =="
             git clone --recursive --depth 1 https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
             echo "== sdks =="
@@ -31,20 +27,7 @@ jobs:
               git clone --depth 1 https://github.com/theos/sdks.git "$RUNNER_TEMP/theos/sdks"
             fi
             ls "$RUNNER_TEMP/theos/sdks" | head -5
-            echo "== toolchain shim =="
-            TOOL="$RUNNER_TEMP/theos/toolchain/linux/iphone/bin"
-            mkdir -p "$TOOL"
-            for t in ar ranlib strip nm ldid; do
-              s="$(command -v $t || true)"
-              if [ -n "$s" ]; then ln -sf "$s" "$TOOL/$t"; fi
-            done
-            echo '#!/bin/bash' > "$TOOL/clang"
-            echo 'exec /usr/bin/clang --ld-path=/usr/bin/ld64.lld "$@"' >> "$TOOL/clang"
-            echo '#!/bin/bash' > "$TOOL/clang++"
-            echo 'exec /usr/bin/clang++ --ld-path=/usr/bin/ld64.lld "$@"' >> "$TOOL/clang++"
-            chmod +x "$TOOL/clang" "$TOOL/clang++"
-            cat "$TOOL/clang"
-            ls -la "$TOOL"
+            ls -la "$RUNNER_TEMP/theos/bin/ldid" 2>/dev/null || echo "no bundled ldid"
             echo "THEOS=$RUNNER_TEMP/theos" >> $GITHUB_ENV
             echo "$RUNNER_TEMP/theos/bin" >> $GITHUB_PATH
           } 2>&1 | tee -a out/setup.log
@@ -53,6 +36,8 @@ jobs:
         run: |
           mkdir -p out
           set -o pipefail
+          export THEOS="$RUNNER_TEMP/theos"
+          export PATH="$THEOS/bin:$PATH"
           make package FINALPACKAGE=1 2>&1 | tee -a out/build.log
           find .theos -name "*.dylib" -exec cp {} out/ \; 2>/dev/null || true
 

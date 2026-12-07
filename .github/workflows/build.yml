@@ -47,10 +47,17 @@ jobs:
               src="$(command -v $t || true)"
               if [ -n "$src" ]; then ln -sf "$src" "$TOOL/$t"; else echo "MISSING $t"; fi
             done
-            for t in ld ld.lld; do
-              src="$(command -v $t || true)"
-              if [ -n "$src" ]; then ln -sf "$src" "$TOOL/$t"; fi
+            # 链接 Mach-O 必须用 ld64.lld，不能让它落到 GNU ld（ld.bfd 只认 ELF）
+            LLD64=""
+            for cand in /usr/bin/ld64.lld /usr/lib/llvm-*/bin/ld64.lld; do
+              [ -x "$cand" ] && LLD64="$cand" && break
             done
+            echo "ld64.lld = ${LLD64:-NOT FOUND}"
+            if [ -n "$LLD64" ]; then
+              ln -sf "$LLD64" "$TOOL/ld"
+              ln -sf "$LLD64" "$TOOL/ld64.lld"
+              ln -sf "$LLD64" "$TOOL/ld64"
+            fi
             if [ -x /usr/local/bin/ldid ]; then ln -sf /usr/local/bin/ldid "$TOOL/ldid"; elif command -v ldid >/dev/null 2>&1; then ln -sf "$(command -v ldid)" "$TOOL/ldid"; fi
             ls -la "$TOOL" || true
             echo "THEOS=$RUNNER_TEMP/theos" >> $GITHUB_ENV
